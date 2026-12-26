@@ -250,7 +250,7 @@ Namespace FileLeap
 
         Private ReadOnly _center As Center
         Private ReadOnly _qr As New PictureBox With {.Size = New Size(236, 236), .SizeMode = PictureBoxSizeMode.StretchImage, .BackColor = Color.White, .Padding = New Padding(4)}
-        Private ReadOnly _hint As Label = QuestionForm.Text_("", 62)
+        Private ReadOnly _hint As Label = QuestionForm.Text_("", 84)
         Private ReadOnly _list As New FlowLayoutPanel With {.FlowDirection = FlowDirection.TopDown, .WrapContents = False, .AutoScroll = True, .BackColor = Theme.Surface, .Padding = New Padding(8)}
         Private ReadOnly _status As Label = QuestionForm.Text_("", 44)
         Private ReadOnly _tick As New Timer With {.Interval = 1500}
@@ -261,16 +261,16 @@ Namespace FileLeap
 
         ' <param name="install">Starts with the QR code that downloads the Android app.</param>
         Public Sub New(c As Center, Optional install As Boolean = False)
-            MyBase.New(L("Add device", "Προσθήκη συσκευής"), 640, 500)
+            MyBase.New(L("Add device", "Προσθήκη συσκευής"), 640, 550)
             _center = c
             _download = install
             Place(Theme.MakeLabel(L("Android phone or tablet", "Κινητό ή tablet Android"), font:=Theme.UiBold), 0, 2)
             Place(_qr, 0, 30)
             Place(_hint, 0, 274, 250)
             Dim get_ As New FlatButton With {.Height = 36}
-            Place(get_, 0, 342, 236)
+            Place(get_, 0, 364, 236)
             Dim texts = Sub()
-                            _hint.Text = If(_download, L("Scan with the phone's camera, open the file it downloads and allow the installation. Then come back here to connect.", "Σκάναρε με την κάμερα του κινητού, άνοιξε το αρχείο που κατεβαίνει και επίτρεψε την εγκατάσταση. Μετά γύρνα εδώ για τη σύνδεση."),
+                            _hint.Text = If(_download, L("Scan with the phone's camera, open the file it downloads and allow the installation.", "Σκάναρε με την κάμερα του κινητού, άνοιξε το αρχείο που κατεβαίνει και επίτρεψε την εγκατάσταση."),
                                                        L("Open FileLeap on the phone, tap Add device and scan this code.", "Άνοιξε το FileLeap στο κινητό, πάτα Προσθήκη συσκευής και σκάναρε τον κωδικό."))
                             get_.Text = If(_download, L("Installed, connect it", "Εγκαταστάθηκε, σύνδεση"), L("Install on Android", "Εγκατάσταση σε Android"))
                             get_.Glyph = If(_download, Theme.IcoCheck, Theme.IcoPhone)
