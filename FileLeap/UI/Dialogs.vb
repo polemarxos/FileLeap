@@ -291,29 +291,32 @@ Namespace FileLeap
                                        If Not c.Node.Visible AndAlso Not _busy Then Close()       ' five minutes are over
                                    End Sub
             _tick.Start()
-            AddHandler c.NearbyChanged, AddressOf OnNearby
+            AddHandler c.NearbyChanged, AddressOf FillList
+            AddHandler c.QrSpent, AddressOf ShowQr
             AddHandler c.Paired, AddressOf OnPaired
         End Sub
 
         Protected Overrides Sub OnFormClosed(e As FormClosedEventArgs)
             _tick.Stop()
-            RemoveHandler _center.NearbyChanged, AddressOf OnNearby
+            RemoveHandler _center.NearbyChanged, AddressOf FillList
+            RemoveHandler _center.QrSpent, AddressOf ShowQr
             RemoveHandler _center.Paired, AddressOf OnPaired
             _center.Node.Visible = False
             MyBase.OnFormClosed(e)
         End Sub
 
-        Private Sub OnNearby()
-            ShowQr()          ' a code that was used or failed is over
-            FillList()
-        End Sub
         Private Sub OnPaired(p As Peer)
             Added = p
             Close()
         End Sub
 
+        ''' <summary>What the picture says, for the self test.</summary>
+        Friend Property QrText As String = ""
+
+        ''' <summary>Every call makes the code before it invalid, so only when the window opens or the code is spent.</summary>
         Private Sub ShowQr()
-            Using g As New QRCodeGenerator(), d As QRCodeData = g.CreateQrCode(If(_download, ApkUrl, _center.Node.NewQr()), QRCodeGenerator.ECCLevel.L)
+            QrText = If(_download, ApkUrl, _center.Node.NewQr())
+            Using g As New QRCodeGenerator(), d As QRCodeData = g.CreateQrCode(QrText, QRCodeGenerator.ECCLevel.L)
                 Dim old As Image = _qr.Image
                 Using m As New MemoryStream(New PngByteQRCode(d).GetGraphic(8))
                     _qr.Image = New Bitmap(m)

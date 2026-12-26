@@ -70,6 +70,8 @@ Namespace FileLeap
 
         Public Event PeersChanged()
         Public Event NearbyChanged()
+        ''' <summary>The QR code was used up by an attempt that failed: a new one is needed.</summary>
+        Public Event QrSpent()
         Public Event Paired(p As Peer)
         Public Event TransferAdded(t As Transfer)
 
@@ -430,7 +432,7 @@ Namespace FileLeap
                 Dim ok As Boolean = Visible AndAlso good IsNot Nothing AndAlso Convert.TryFromBase64String(token, given, n) AndAlso n = 16 AndAlso CryptographicOperations.FixedTimeEquals(given, good)
                 If Not ok Then
                     Refuse(ch, "token")
-                    RaiseEvent NearbyChanged()       ' the window shows a new code
+                    RaiseEvent QrSpent()
                     Return
                 End If
                 ch.Send(Hello(""))

@@ -140,6 +140,7 @@ Namespace FileLeap
                     Need(File.ReadAllBytes(got).AsSpan().SequenceEqual(File.ReadAllBytes(big)), "it is the same file")
                     Need(File.ReadAllText(got & ":Zone.Identifier").Contains("ZoneId=3"), "Windows will ask before it runs")
                 Next
+                QrStaysValid(folder)
                 Dim was As Boolean = Shell.StartWithWindows
                 Shell.StartWithWindows = True
                 Need(Shell.StartWithWindows, "start with Windows on")
@@ -156,6 +157,69 @@ Namespace FileLeap
                 Log.Write("Check failed: " & ex.ToString())
                 Return 3
             End Try
+        End Function
+
+        ''' <summary>A phone that is also in Add device is heard every few seconds: the QR code on the screen must stay valid meanwhile.</summary>
+        Private Sub QrStaysValid(folder As String)
+            Dim anchor As New Control()
+            Dim h As IntPtr = anchor.Handle
+            Dim c As New Center(anchor, AppSettings.Load(Path.Combine(folder, "qr.json")), Identity.Create(), 47010)
+            c.Node.Start()
+            Dim phone As New Node(Identity.Create(), AppSettings.Load(Path.Combine(folder, "phone.json")), Nothing, "android", 47011)
+            phone.Start()
+            Using f As New AddDeviceForm(c), u As New System.Net.Sockets.UdpClient()
+                f.Show()
+                Dim shown As String = f.QrText
+                Dim o As New System.Text.Json.Nodes.JsonObject()
+                o("fl") = 1
+                o("t") = "r"
+                o("i") = phone.Me_.Id.Substring(0, 32)
+                o("p") = phone.Port
+                o("n") = "Phone"
+                o("k") = "android"
+                Dim hello As Byte() = System.Text.Encoding.UTF8.GetBytes(o.ToJsonString())
+                For i As Integer = 1 To 5
+                    u.Send(hello, hello.Length, "127.0.0.1", 47010)
+                    Pump(300)
+                Next
+                Need(c.Node.NearbyList().Count = 1, "the phone is seen nearby")
+                Need(f.QrText = shown, "the QR code stays the same while a phone is nearby")
+                Dim err As String = PairOn(phone, shown)
+                Need(err = "" AndAlso c.Settings.Peers.Count = 1, "the code on the screen connects the phone (" & err & ")")
+            End Using
+            Using f As New AddDeviceForm(c)
+                f.Show()
+                Dim first As String = f.QrText
+                Need(PairOn(phone, Spoil(first)) = "token", "a wrong secret is refused")
+                Need(f.QrText <> first, "and the window shows a new code")
+            End Using
+            phone.Dispose()
+            c.Node.Dispose()
+        End Sub
+
+        Private Function PairOn(phone As Node, code As String) As String
+            Dim err As String = ""
+            Dim t As New Thread(Sub()
+                                    Try
+                                        phone.PairWithQr(code)
+                                    Catch ex As Exception
+                                        err = ex.Message
+                                    End Try
+                                End Sub)
+            t.Start()
+            While t.IsAlive
+                Pump(50)
+            End While
+            Pump(500)
+            Return err
+        End Function
+
+        ''' <summary>The same code with another secret.</summary>
+        Private Function Spoil(code As String) As String
+            Dim p As String = code.Substring(10).Replace("-"c, "+"c).Replace("_"c, "/"c)
+            Dim o = System.Text.Json.Nodes.JsonNode.Parse(Convert.FromBase64String(p.PadRight(((p.Length + 3) \ 4) * 4, "="c)))
+            o("k") = Convert.ToBase64String(New Byte(15) {})
+            Return "FILELEAP1:" & Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(o.ToJsonString()))
         End Function
 
         Private Sub Need(ok As Boolean, what As String)

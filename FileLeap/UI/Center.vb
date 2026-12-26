@@ -19,6 +19,7 @@ Namespace FileLeap
 
         Public Event PeersChanged()
         Public Event NearbyChanged()
+        Public Event QrSpent()
         Public Event Paired(p As Peer)
         Public Event TransfersChanged()
         ''' <summary>A transfer has just ended.</summary>
@@ -30,6 +31,7 @@ Namespace FileLeap
             Node = New Node(identity, settings, Me, udpPort:=udpPort)
             AddHandler Node.PeersChanged, Sub() SafeBeginInvoke(_anchor, Sub() RaiseEvent PeersChanged())
             AddHandler Node.NearbyChanged, Sub() SafeBeginInvoke(_anchor, Sub() RaiseEvent NearbyChanged())
+            AddHandler Node.QrSpent, Sub() SafeBeginInvoke(_anchor, Sub() RaiseEvent QrSpent())
             AddHandler Node.Paired, Sub(p) SafeBeginInvoke(_anchor, Sub() RaiseEvent Paired(p))
             AddHandler Node.TransferAdded, Sub(t) SafeBeginInvoke(_anchor, Sub() Add(t))
         End Sub
