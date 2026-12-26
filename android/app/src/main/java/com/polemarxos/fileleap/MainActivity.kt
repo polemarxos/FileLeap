@@ -158,6 +158,8 @@ class MainActivity : Base() {
         Hub.node.visible = s == "add"
         Hub.nearbyChanged()
     }
+    private fun shareWindowsPage() = startActivity(Intent.createChooser(
+        Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, L("FileLeap for Windows", "FileLeap για Windows")).putExtra(Intent.EXTRA_TEXT, "https://" + windowsPage() + "/"), null))
     private fun web(u: String) = try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } catch (_: android.content.ActivityNotFoundException) {}
 
     private fun askNotifications() { if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) notify.launch(Manifest.permission.POST_NOTIFICATIONS) }
@@ -177,7 +179,7 @@ class MainActivity : Base() {
             when (screen) {
                 "welcome" -> WelcomeScreen(Storage.label(prefs), prefs.background, { pickSave.launch(startAt()) }, { prefs.background = it; tick++ }) { prefs.welcomed = true; goto("home") }
                 "add" -> AddScreen(nearby, addStatus, addFailed, addBusy, { scan.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt(L("The QR code on the computer's screen", "Το QR στην οθόνη του υπολογιστή")).setBeepEnabled(false).setOrientationLocked(false).setCaptureActivity(ScanActivity::class.java)) },
-                    { n -> pair { Hub.node.pairWith(n) } }, { web("https://github.com/polemarxos/FileLeap/releases/latest") }) { goto("home") }
+                    { n -> pair { Hub.node.pairWith(n) } }, { shareWindowsPage() }) { goto("home") }
                 "settings" -> SettingsScreen(SettingsState(prefs.name, Storage.label(prefs), prefs.folder != "", prefs.background, prefs.askBefore, prefs.checkUpdates, prefs.language, BuildConfig.VERSION_NAME, xiaomi), object : SettingsActions {
                     override fun name(v: String) { if (v.isNotBlank()) prefs.name = v }
                     override fun folder() = pickSave.launch(startAt())
@@ -199,6 +201,7 @@ class MainActivity : Base() {
                     override fun files() = pickFiles.launch(arrayOf("*/*"))
                     override fun folder() = pickFolder.launch(null)
                     override fun add() = goto("add")
+                    override fun windowsLink() = shareWindowsPage()
                     override fun settings() = goto("settings")
                     override fun remove(p: Peer) { Hub.node.forget(p); TransferService.update(this@MainActivity) }
                     override fun cancel(id: String) = Hub.cancel(id).let { }

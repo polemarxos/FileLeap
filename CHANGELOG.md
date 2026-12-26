@@ -2,6 +2,7 @@
 
 ## 1.0.3
 - Windows: "Install on Android" on the first screen and in Add device shows a QR code that downloads the Android app.
+- Android: the first screen and Add device say where to find FileLeap for Windows, with a button that shares the link.
 
 ## 1.0.2
 - Android: finds new versions also when the network was not ready at the start, and while the app stays open.

@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -37,6 +38,7 @@ private fun icon(kind: String): ImageVector = if (kind == "android") Icons.Outli
 
 data class HomeState(val devices: List<Device>, val selected: String, val rows: List<Row>, val folder: String, val note: String = "", val update: String = "", val autostart: Boolean = false)
 interface HomeActions {
+    fun windowsLink() {}
     fun select(id: String) {}
     fun files() {}
     fun folder() {}
@@ -83,6 +85,8 @@ fun HomeScreen(s: HomeState, a: HomeActions) {
                     Big(L("Add device", "Προσθήκη συσκευής"), a::add, Modifier.fillMaxWidth(), icon = Icons.Filled.Add)
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            GetForWindows(a::windowsLink)
         } else {
             items(s.devices, key = { it.peer.id }) { d ->
                 val sel = d === current
@@ -152,8 +156,22 @@ fun WelcomeScreen(folder: String, background: Boolean, onFolder: () -> Unit, onB
     Big(L("Continue", "Συνέχεια"), onDone, Modifier.fillMaxWidth())
 }
 
+/** The page to open on the computer: short enough to type. */
+fun windowsPage() = L("polemarxos.github.io/en/app/fileleap", "polemarxos.github.io/app/fileleap")
+
 @Composable
-fun AddScreen(nearby: List<Nearby>, status: String, failed: Boolean, busy: Boolean, onScan: () -> Unit, onPick: (Nearby) -> Unit, onSite: () -> Unit, onBack: () -> Unit) = Column(Modifier.fillMaxSize().background(C.Bg).navigationBarsPadding()) {
+fun GetForWindows(onLink: () -> Unit) = Panel {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Outlined.Computer, null, Modifier.size(22.dp), tint = C.BlueSoft)
+        Text(L("No FileLeap on the computer yet?", "Δεν έχεις το FileLeap στον υπολογιστή;"), Modifier.padding(start = 10.dp), fontWeight = FontWeight.SemiBold)
+    }
+    Text(L("Open this page in the computer's browser and download it for Windows:", "Άνοιξε αυτή τη σελίδα στον browser του υπολογιστή και κατέβασέ το για Windows:"), Modifier.padding(top = 6.dp), color = C.Muted)
+    SelectionContainer(Modifier.padding(vertical = 10.dp)) { Text(windowsPage(), color = C.BlueSoft, fontWeight = FontWeight.SemiBold) }
+    Quiet(L("Share the link", "Αποστολή του συνδέσμου"), onLink, Modifier.fillMaxWidth(), Icons.Outlined.Share)
+}
+
+@Composable
+fun AddScreen(nearby: List<Nearby>, status: String, failed: Boolean, busy: Boolean, onScan: () -> Unit, onPick: (Nearby) -> Unit, onLink: () -> Unit, onBack: () -> Unit) = Column(Modifier.fillMaxSize().background(C.Bg).navigationBarsPadding()) {
     TopBar(L("Add device", "Προσθήκη συσκευής"), onBack)
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (status != "") Note(status, if (failed) C.Red else C.BlueSoft)
@@ -161,8 +179,8 @@ fun AddScreen(nearby: List<Nearby>, status: String, failed: Boolean, busy: Boole
             Text(L("Computer with Windows", "Υπολογιστής με Windows"), fontWeight = FontWeight.SemiBold)
             Text(L("Open FileLeap on the computer, choose Add device and scan the QR code it shows.", "Άνοιξε το FileLeap στον υπολογιστή, διάλεξε Προσθήκη συσκευής και σκάναρε το QR που δείχνει."), Modifier.padding(top = 4.dp, bottom = 12.dp), color = C.Muted)
             Big(L("Scan QR code", "Σάρωση QR"), onScan, Modifier.fillMaxWidth(), !busy, Icons.Filled.QrCodeScanner)
-            TextButton(onSite, Modifier.align(Alignment.CenterHorizontally)) { Text(L("Get FileLeap for Windows", "Λήψη του FileLeap για Windows")) }
         }
+        GetForWindows(onLink)
         Panel {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(L("Nearby devices", "Συσκευές κοντά"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)

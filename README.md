@@ -15,7 +15,7 @@
 ## Πώς δουλεύει
 
 1. Ανοίγεις το FileLeap στον υπολογιστή και στο κινητό, στο ίδιο Wi-Fi (ή με τον υπολογιστή στο hotspot του κινητού).
-2. Αν το κινητό δεν έχει το FileLeap, πάτα στον υπολογιστή **Εγκατάσταση σε Android** και σκάναρε το QR με την κάμερα.
+2. Αν το κινητό δεν έχει το FileLeap, πάτα στον υπολογιστή **Εγκατάσταση σε Android** και σκάναρε το QR με την κάμερα. Αν λείπει από τον υπολογιστή, άνοιξε εκεί το [polemarxos.github.io/app/fileleap](https://polemarxos.github.io/app/fileleap/).
 3. Στον υπολογιστή πατάς **Προσθήκη συσκευής** και σκανάρεις το QR με το FileLeap του κινητού. Γίνεται μία φορά.
 4. Μετά στέλνεις:
    - **Από Windows:** σέρνεις αρχεία στο παράθυρο, ή δεξί κλικ > **Αποστολή με FileLeap** (στα Windows 11 μέσα στο «Εμφάνιση περισσότερων επιλογών»).
@@ -66,7 +66,7 @@ Sends files and folders between **Windows** and **Android** over Wi-Fi, both way
 2. On the PC choose **Add device** and scan the QR code with FileLeap on the phone. This is done once.
 3. Then send. From Windows: drop files on the window, or right-click > **Send with FileLeap** (on Windows 11 under "Show more options"). From Android: Share > FileLeap in any app, or from inside FileLeap.
 
-If the Wi-Fi drops, a transfer continues from where it stopped. You choose the folder for received files on both. FileLeap can start with Windows, hidden next to the clock. No FileLeap on the phone yet? **Install on Android** on the PC shows a QR code that downloads it. Existing files are never replaced.
+If the Wi-Fi drops, a transfer continues from where it stopped. You choose the folder for received files on both. FileLeap can start with Windows, hidden next to the clock. No FileLeap on the phone yet? **Install on Android** on the PC shows a QR code that downloads it. Not on the PC yet? Open [polemarxos.github.io/en/app/fileleap](https://polemarxos.github.io/en/app/fileleap/) there. Existing files are never replaced.
 
 **Security:** everything is encrypted (ECDH P-256, AES-256-GCM) and goes straight from one device to the other. Only devices you have connected can send. A QR code works once; without a camera, both screens show the same six digits and you confirm on both. Only the local network is accepted, file names are checked so that nothing is written outside your folder, and updates need a valid signature.
 
