@@ -35,11 +35,14 @@ object Updater {
     private fun open(url: String, follow: Boolean) = (URL(url).openConnection() as HttpURLConnection).apply { instanceFollowRedirects = follow; connectTimeout = 15_000; readTimeout = 30_000 }
 
     /** A newer version, or null. Not on the main thread. */
-    fun newer(): String? {
+    fun newer(): String? = latest()?.takeIf { isNewer(it, BuildConfig.VERSION_NAME) }
+
+    /** The newest version on GitHub. */
+    fun latest(): String? {
         val c = open("$PAGE/latest", false)
         try {
             if (c.responseCode !in 300..399) throw IOException("HTTP ${c.responseCode}")
-            return versionFrom(c.getHeaderField("Location"))?.takeIf { isNewer(it, BuildConfig.VERSION_NAME) }
+            return versionFrom(c.getHeaderField("Location")) ?: throw IOException("Unexpected answer: " + c.getHeaderField("Location"))
         } finally { c.disconnect() }
     }
 

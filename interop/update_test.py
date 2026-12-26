@@ -50,7 +50,7 @@ time.sleep(8)
 tap("Continue")
 time.sleep(4)
 shot("1-offer")
-tap("Update to .*")
+tap("Update to .*", 200)
 time.sleep(12)
 shot("2-android")
 tap("(?i)update|install")          # Android's installer

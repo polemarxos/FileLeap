@@ -31,6 +31,12 @@ class DeviceTests {
         assertNull("the private key can't be read", ks.getKey("fileleap-device", null).encoded)
     }
 
+    @Test fun newestVersionIsFound() {
+        var last: Exception? = null
+        repeat(5) { try { assertTrue(Updater.latest()!!.matches(Regex("\\d+\\.\\d+\\.\\d+"))); return } catch (e: java.io.IOException) { last = e; Thread.sleep(3000) } }
+        throw last!!
+    }
+
     @Test fun downloads() {
         val s = DownloadsIncoming(c)
         val data = randomBytes(300_000)

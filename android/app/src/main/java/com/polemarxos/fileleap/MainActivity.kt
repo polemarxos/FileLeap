@@ -109,12 +109,20 @@ class MainActivity : Base() {
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); if (i.action == ADD && prefs.welcomed) screen = "add" }
     override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putString("screen", screen) }
-    override fun onStart() { super.onStart(); if (screen == "add") Hub.node.visible = true; lookForUpdate() }
+    override fun onStart() { super.onStart(); if (screen == "add") Hub.node.visible = true
+        // also while the app stays open
+        looking = lifecycleScope.launch { while (true) { lookForUpdate(); kotlinx.coroutines.delay(60_000) } }
+    }
+    override fun onStop() { looking?.cancel(); super.onStop() }
+    private var looking: kotlinx.coroutines.Job? = null
 
-    private fun lookForUpdate() {
+    /** Every half hour; after a failure again in a minute. */
+    private suspend fun lookForUpdate() {
         if (!prefs.checkUpdates || version != "" || System.currentTimeMillis() - prefs.lastCheck in 0..1_800_000) return
-        prefs.lastCheck = System.currentTimeMillis()
-        lifecycleScope.launch { withContext(Dispatchers.IO) { try { Updater.newer() } catch (_: IOException) { prefs.lastCheck -= 1_200_000; null } }?.let { version = it } }
+        try {
+            version = withContext(Dispatchers.IO) { Updater.newer() } ?: ""
+            prefs.lastCheck = System.currentTimeMillis()
+        } catch (e: IOException) { Log.write("Looking for a new version failed: $e") }
     }
 
     private fun install() {
