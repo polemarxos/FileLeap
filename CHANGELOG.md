@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- Android: finds new versions also when the network was not ready at the start, and while the app stays open.
+
 ## 1.0.1
 First public version.
 - Files and folders between Windows and Android over Wi-Fi, both ways, without Bluetooth, internet or account.

@@ -10,6 +10,8 @@
 
 <p><img src="docs/android-home-el.png" width="200" alt="Αρχική στο κινητό"> <img src="docs/android-add-el.png" width="200" alt="Προσθήκη συσκευής"> <img src="docs/android-share-el.png" width="200" alt="Αποστολή από άλλη εφαρμογή"> <img src="docs/android-settings-el.png" width="200" alt="Ρυθμίσεις"></p>
 
+<img src="docs/windows-settings-el.png" width="420" alt="Ρυθμίσεις στα Windows">
+
 ## Πώς δουλεύει
 
 1. Ανοίγεις το FileLeap στον υπολογιστή και στο κινητό, στο ίδιο Wi-Fi (ή με τον υπολογιστή στο hotspot του κινητού).
@@ -56,6 +58,8 @@
 Sends files and folders between **Windows** and **Android** over Wi-Fi, both ways. No Bluetooth, cable, account or internet.
 
 ![The window on Windows](docs/windows-main-en.png)
+
+<p><img src="docs/android-home-en.png" width="200" alt="Home on the phone"> <img src="docs/android-add-en.png" width="200" alt="Add device"> <img src="docs/android-share-en.png" width="200" alt="Send from another app"> <img src="docs/android-settings-en.png" width="200" alt="Settings"></p>
 
 1. Open FileLeap on the PC and the phone, on the same Wi-Fi (or with the PC on the phone's hotspot).
 2. On the PC choose **Add device** and scan the QR code with FileLeap on the phone. This is done once.
