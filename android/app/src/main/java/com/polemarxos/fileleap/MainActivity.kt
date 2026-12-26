@@ -72,6 +72,8 @@ class MainActivity : Base() {
     private fun current() = prefs.peers.find { it.id == selected } ?: prefs.peers.firstOrNull()
 
     private fun saveTo(u: Uri) {
+        // "Downloads" and cloud entries of the picker are lists, not real folders
+        if (u.authority != "com.android.externalstorage.documents") return toast(L("Choose a folder from the phone's storage or the SD card, not from the shortcuts.", "Διάλεξε φάκελο από τον χώρο του κινητού ή την κάρτα SD, όχι από τις συντομεύσεις."))
         try {
             contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             val old = prefs.folder

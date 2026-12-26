@@ -87,7 +87,7 @@ class DeviceTests {
         Hub.prefs.language = "en"
         Hub.prefs.folder = ""
         Hub.prefs.welcomed = false
-        File("/sdcard/Documents").mkdirs()
+        d.executeShellCommand("mkdir -p /sdcard/Documents")
         c.startActivity(c.packageManager.getLaunchIntentForPackage(c.packageName)!!.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK))
         fun tap(p: String, seconds: Long = 15) { val o = d.wait(Until.findObject(By.text(java.util.regex.Pattern.compile(p, java.util.regex.Pattern.CASE_INSENSITIVE))), seconds * 1000); if (o == null) { d.takeScreenshot(File(c.getExternalFilesDir(null), "missing.png")); fail("Not on the screen: $p") }; o.click() }
         tap("Choose another folder")
