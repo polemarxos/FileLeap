@@ -36,7 +36,7 @@ Namespace FileLeap
                 Using k As RegistryKey = Registry.CurrentUser.OpenSubKey(RunKey, True)
                     If k?.GetValue("FileLeap") IsNot Nothing Then k.SetValue("FileLeap", """" & Environment.ProcessPath & """ --tray")
                 End Using
-                SetSendTo(sendTo)
+                SetMenus(sendTo)
             Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException OrElse TypeOf ex Is COMException OrElse TypeOf ex Is Security.SecurityException
                 Log.Write("Windows entries could not be refreshed", ex)
             End Try
@@ -71,6 +71,12 @@ Namespace FileLeap
         Public Function SendToFile() As String
             Return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), "FileLeap.lnk")
         End Function
+
+        ''' <summary>FileLeap in the right-click menu: a command of its own, and under Send to.</summary>
+        Public Sub SetMenus(on_ As Boolean)
+            SetSendTo(on_)
+            RightClick.SetOn(on_)
+        End Sub
 
         Public Sub SetSendTo(on_ As Boolean)
             If Not on_ Then

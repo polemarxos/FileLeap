@@ -54,6 +54,8 @@ class Prefs(private val c: Context) : Settings {
     var welcomed: Boolean get() = p.getBoolean("welcomed", false); set(v) = put("welcomed", v)
     /** Files can come while the app is closed. */
     var background: Boolean get() = p.getBoolean("background", true); set(v) = put("background", v)
+    /** The user has seen the Autostart card (Xiaomi). */
+    var autostartSeen: Boolean get() = p.getBoolean("autostart", false); set(v) = put("autostart", v)
     var checkUpdates: Boolean get() = p.getBoolean("updates", true); set(v) = put("updates", v)
     var lastCheck: Long get() = p.getLong("lastCheck", 0); set(v) = p.edit().putLong("lastCheck", v).apply()
     /** Unfinished file in the chosen folder, removed after a crash. */

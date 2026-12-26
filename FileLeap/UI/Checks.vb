@@ -149,7 +149,10 @@ Namespace FileLeap
                 Shell.StartWithWindows = was
                 Shell.SetSendTo(True)
                 Need(File.Exists(Shell.SendToFile()), "right-click > Send to")
-                Shell.SetSendTo(False)
+                Shell.SetMenus(True)
+                Need(RightClick.IsOn, "right-click command")
+                Shell.SetMenus(False)
+                Need(Not RightClick.IsOn, "right-click command removed")
                 Need(Not File.Exists(Shell.SendToFile()), "removed again")
                 Need(Shell.AllowFirewall() = 0 AndAlso Shell.Firewall() = Shell.FirewallState.Allowed, "firewall rule")
                 Return 0

@@ -18,6 +18,9 @@
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- its Autostart page -->
+    <queries><package android:name="com.miui.securitycenter" /></queries>
+
     <application
         android:name=".App"
         android:allowBackup="false"

@@ -87,6 +87,18 @@ class MainActivity : Base() {
     private fun startAt(): Uri = if (prefs.folder != "") Uri.parse(prefs.folder).let { DocumentsContract.buildDocumentUriUsingTree(it, DocumentsContract.getTreeDocumentId(it)) }
         else DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")
 
+    private val xiaomi = listOf("xiaomi", "redmi", "poco").any { Build.MANUFACTURER.equals(it, true) || Build.BRAND.equals(it, true) }
+
+    /** Xiaomi's own list of apps that may start by themselves; if this version hides it, the app's page, which has the same switch. */
+    private fun openAutostart() {
+        toast(L("Find FileLeap and turn it on.", "Βρες το FileLeap και ενεργοποίησέ το."))
+        try { startActivity(Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")) }
+        catch (e: Exception) {
+            Log.write("Autostart list didn't open: $e")
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+    }
+
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
     override fun onCreate(b: Bundle?) {
@@ -158,7 +170,7 @@ class MainActivity : Base() {
                 "welcome" -> WelcomeScreen(Storage.label(prefs), prefs.background, { pickSave.launch(startAt()) }, { prefs.background = it; tick++ }) { prefs.welcomed = true; goto("home") }
                 "add" -> AddScreen(nearby, addStatus, addFailed, addBusy, { scan.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt(L("The QR code on the computer's screen", "Το QR στην οθόνη του υπολογιστή")).setBeepEnabled(false).setOrientationLocked(false).setCaptureActivity(ScanActivity::class.java)) },
                     { n -> pair { Hub.node.pairWith(n) } }, { web("https://github.com/polemarxos/FileLeap/releases/latest") }) { goto("home") }
-                "settings" -> SettingsScreen(SettingsState(prefs.name, Storage.label(prefs), prefs.folder != "", prefs.background, prefs.askBefore, prefs.checkUpdates, prefs.language, BuildConfig.VERSION_NAME), object : SettingsActions {
+                "settings" -> SettingsScreen(SettingsState(prefs.name, Storage.label(prefs), prefs.folder != "", prefs.background, prefs.askBefore, prefs.checkUpdates, prefs.language, BuildConfig.VERSION_NAME, xiaomi), object : SettingsActions {
                     override fun name(v: String) { if (v.isNotBlank()) prefs.name = v }
                     override fun folder() = pickSave.launch(startAt())
                     override fun downloads() { prefs.folder = ""; tick++ }
@@ -166,14 +178,15 @@ class MainActivity : Base() {
                     override fun ask(v: Boolean) { prefs.askBefore = v; if (v) askNotifications(); tick++ }
                     override fun updates(v: Boolean) { prefs.checkUpdates = v; tick++ }
                     override fun language(v: String) { prefs.language = v; Lang.use(v); Notes.channels(this@MainActivity); TransferService.update(this@MainActivity); tick++ }
+                    override fun autostart() = openAutostart()
                     override fun battery() { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
                     override fun log() { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("FileLeap", Log.text())); toast(L("The error log was copied.", "Το αρχείο σφαλμάτων αντιγράφηκε.")) }
                     override fun site() { web("https://github.com/polemarxos/FileLeap") }
                     override fun back() = goto("home")
                 })
                 else -> HomeScreen(HomeState(devices, selected, rows, Storage.label(prefs),
-                    if (Hub.lan.vpnBlocks) vpnText() else if (!Hub.lan.hasNetwork) L("This phone is not on a Wi-Fi network.", "Το κινητό δεν είναι σε δίκτυο Wi-Fi.") else "",
-                    if (version == "") "" else if (updating != "") L("Downloading ", "Λήψη ") + updating else L("Update to ", "Ενημέρωση σε ") + version), object : HomeActions {
+                    if (Hub.lan.vpnBlocks && devices.none { it.online }) vpnText() else if (!Hub.lan.hasNetwork) L("This phone is not on a Wi-Fi network.", "Το κινητό δεν είναι σε δίκτυο Wi-Fi.") else "",
+                    if (version == "") "" else if (updating != "") L("Downloading ", "Λήψη ") + updating else L("Update to ", "Ενημέρωση σε ") + version, xiaomi && prefs.background && devices.isNotEmpty() && !prefs.autostartSeen), object : HomeActions {
                     override fun select(id: String) { selected = id }
                     override fun files() = pickFiles.launch(arrayOf("*/*"))
                     override fun folder() = pickFolder.launch(null)
@@ -183,6 +196,8 @@ class MainActivity : Base() {
                     override fun cancel(id: String) = Hub.cancel(id).let { }
                     override fun open(r: Row) = openResult(this@MainActivity, r.result)
                     override fun update() = install()
+                    override fun autostart() = openAutostart()
+                    override fun autostartDone() { prefs.autostartSeen = true; tick++ }
                 })
             }
         }

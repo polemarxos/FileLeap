@@ -57,6 +57,10 @@ Type: files; Name: "{usersendto}\FileLeap.lnk"
 [Registry]
 ; "Start with Windows" is set by the app
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "FileLeap"; Flags: uninsdeletevalue dontcreatekey
+; The app makes these itself (right-click menu); here only their removal.
+Root: HKCU; Subkey: "Software\Classes\*\shell\FileLeap"; Flags: uninsdeletekey dontcreatekey
+Root: HKCU; Subkey: "Software\Classes\Directory\shell\FileLeap"; Flags: uninsdeletekey dontcreatekey
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{7C1D3E52-9B0A-4F2C-8E6B-5A4F0D2C91E7}"; Flags: uninsdeletekey dontcreatekey
 
 [Icons]
 Name: "{group}\FileLeap"; Filename: "{app}\FileLeap.exe"

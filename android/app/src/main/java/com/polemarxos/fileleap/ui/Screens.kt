@@ -35,7 +35,7 @@ import com.polemarxos.fileleap.core.State
 
 private fun icon(kind: String): ImageVector = if (kind == "android") Icons.Outlined.Smartphone else Icons.Outlined.DesktopWindows
 
-data class HomeState(val devices: List<Device>, val selected: String, val rows: List<Row>, val folder: String, val note: String = "", val update: String = "", val background: Boolean = true)
+data class HomeState(val devices: List<Device>, val selected: String, val rows: List<Row>, val folder: String, val note: String = "", val update: String = "", val autostart: Boolean = false)
 interface HomeActions {
     fun select(id: String) {}
     fun files() {}
@@ -46,6 +46,8 @@ interface HomeActions {
     fun cancel(id: String) {}
     fun open(r: Row) {}
     fun update() {}
+    fun autostart() {}
+    fun autostartDone() {}
 }
 
 @Composable
@@ -63,6 +65,15 @@ fun HomeScreen(s: HomeState, a: HomeActions) {
         }
         if (s.update != "") item { Big(s.update, a::update, Modifier.fillMaxWidth(), icon = Icons.Outlined.SystemUpdate) }
         if (s.note != "") item { Note(s.note) }
+        if (s.autostart) item {
+            Panel {
+                Text(L("Turn on Autostart", "Ενεργοποίησε την Αυτόματη εκκίνηση"), fontWeight = FontWeight.SemiBold)
+                Text(L("Xiaomi, Redmi and POCO phones close apps in the background. Turn on Autostart for FileLeap, so that files arrive while it is closed.",
+                    "Τα κινητά Xiaomi, Redmi και POCO κλείνουν τις εφαρμογές στο παρασκήνιο. Ενεργοποίησε την Αυτόματη εκκίνηση για το FileLeap, ώστε να έρχονται αρχεία και όταν είναι κλειστό."), Modifier.padding(top = 4.dp, bottom = 12.dp), color = C.Muted)
+                Big(L("Open Autostart", "Άνοιγμα Αυτόματης εκκίνησης"), a::autostart, Modifier.fillMaxWidth())
+                TextButton(a::autostartDone, Modifier.align(Alignment.CenterHorizontally)) { Text(L("Done, don't show again", "Έγινε, να μη φαίνεται ξανά")) }
+            }
+        }
         if (current == null) item {
             Panel {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -116,8 +127,8 @@ private fun TransferRow(r: Row, a: HomeActions) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.Surface).then(if (canOpen) Modifier.clickable { a.open(r) } else Modifier).padding(14.dp, 12.dp, 6.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(if (r.state == State.Done && !bad) Icons.Filled.Check else if (r.outgoing) Icons.Filled.ArrowUpward else Icons.Filled.ArrowDownward, if (r.outgoing) L("Sent", "Αποστολή") else L("Received", "Λήψη"), tint = c)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(r.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-            Text((if (r.files > 1) L("${r.files} files  ·  ", "${r.files} αρχεία  ·  ") else "") + status(r), color = if (bad) C.Red else C.Muted, style = MaterialTheme.typography.bodySmall)
+            Text(count(r.files), fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(status(r), color = if (bad) C.Red else C.Muted, style = MaterialTheme.typography.bodySmall)
             if (r.state == State.Running || r.state == State.Reconnecting)
                 LinearProgressIndicator({ if (r.total > 0) (r.done.toFloat() / r.total).coerceIn(0f, 1f) else 1f }, Modifier.fillMaxWidth().padding(top = 8.dp), color = c, trackColor = C.Surface2, gapSize = 0.dp, drawStopIndicator = {})
         }
@@ -182,7 +193,7 @@ fun QuestionDialog(q: Question) = AlertDialog({}, {
         }
     })
 
-data class SettingsState(val name: String, val folder: String, val ownFolder: Boolean, val background: Boolean, val ask: Boolean, val updates: Boolean, val language: String, val version: String)
+data class SettingsState(val name: String, val folder: String, val ownFolder: Boolean, val background: Boolean, val ask: Boolean, val updates: Boolean, val language: String, val version: String, val xiaomi: Boolean = false)
 interface SettingsActions {
     fun name(v: String) {}
     fun folder() {}
@@ -192,6 +203,7 @@ interface SettingsActions {
     fun updates(v: Boolean) {}
     fun language(v: String) {}
     fun battery() {}
+    fun autostart() {}
     fun log() {}
     fun site() {}
     fun back() {}
@@ -210,8 +222,9 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions) = Column(Modifier.fillM
         Panel {
             Toggle(L("Receive files while the app is closed", "Λήψη αρχείων και με κλειστή εφαρμογή"), L("A small silent notification stays, as Android requires.", "Μένει μια μικρή αθόρυβη ειδοποίηση, όπως απαιτεί το Android."), s.background, onChange = a::background)
             if (s.background) {
-                Text(L("If the computer can't find the phone when its screen is off, let FileLeap run without battery limits and allow Autostart.", "Αν ο υπολογιστής δεν βρίσκει το κινητό με σβηστή οθόνη, άφησε το FileLeap χωρίς περιορισμούς μπαταρίας και επίτρεψε την Αυτόματη εκκίνηση."), color = C.Muted, style = MaterialTheme.typography.bodySmall)
-                TextButton(a::battery) { Text(L("Open the phone's settings", "Άνοιγμα ρυθμίσεων κινητού")) }
+                Text(L("If the computer can't find the phone when its screen is off, let FileLeap run without battery limits.", "Αν ο υπολογιστής δεν βρίσκει το κινητό με σβηστή οθόνη, άφησε το FileLeap χωρίς περιορισμούς μπαταρίας."), color = C.Muted, style = MaterialTheme.typography.bodySmall)
+                if (s.xiaomi) TextButton(a::autostart) { Text(L("Autostart (Xiaomi)", "Αυτόματη εκκίνηση (Xiaomi)")) }
+                TextButton(a::battery) { Text(L("Battery and app settings", "Μπαταρία και ρυθμίσεις εφαρμογής")) }
             }
             Toggle(L("Ask me before receiving files", "Να ρωτά πριν λάβει αρχεία"), null, s.ask, onChange = a::ask)
             Toggle(L("Look for new versions", "Έλεγχος για νέες εκδόσεις"), null, s.updates, onChange = a::updates)

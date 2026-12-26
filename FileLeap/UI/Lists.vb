@@ -180,6 +180,11 @@ Namespace FileLeap
             If _bar IsNot Nothing Then Reload()
         End Sub
 
+        ''' <summary>How many files: names of files are not shown in the list or in notifications.</summary>
+        Public Shared Function Count(files As Integer) As String
+            Return If(files = 0, L("Files", "Αρχεία"), If(files = 1, L("1 file", "1 αρχείο"), files & L(" files", " αρχεία")))
+        End Function
+
         Public Shared Function Status(t As Transfer) As String
             Dim name As String = t.Peer.Name
             Select Case t.State
@@ -222,7 +227,7 @@ Namespace FileLeap
                 Write(g, If(t.State = TransferState.Done AndAlso Not bad, Theme.IcoCheck, If(t.Outgoing, Theme.IcoUp, Theme.IcoDown)), Theme.IconFontBig, New Rectangle(r.X + Px(16), r.Y, Px(26), r.Height), c)
                 Dim canOpen As Boolean = Not t.Outgoing AndAlso t.State = TransferState.Done AndAlso t.ResultPath <> ""
                 Dim right As Integer = If(canOpen OrElse Not t.IsOver, Px(104), Px(16))
-                Dim title As String = t.Title & If(t.Files > 1, L("  and more, ", "  και άλλα, ") & t.Files & L(" files", " αρχεία"), "")
+                Dim title As String = Count(t.Files)
                 Dim running As Boolean = t.State = TransferState.Running OrElse t.State = TransferState.Reconnecting
                 Write(g, title, Theme.UiBold, New Rectangle(r.X + Px(54), r.Y + Px(If(running, 7, 11)), r.Width - Px(54) - right, Px(20)), Theme.Text)
                 Write(g, Status(t), Theme.SmallFont, New Rectangle(r.X + Px(54), r.Y + Px(If(running, 27, 32)), r.Width - Px(54) - right, Px(18)), If(bad, Theme.Red, Theme.Muted))

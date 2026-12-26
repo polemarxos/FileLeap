@@ -118,12 +118,30 @@ jobs:
           if (-not $second.WaitForExit(15000)) { throw "A second copy stays open" }
           Start-Sleep 2
           $p.Refresh(); if ($p.MainWindowHandle -eq 0) { throw "The window didn't come up" }
-          Stop-Process $p -Force
+          # Right-click: 5 files and 1 folder at once, with FileLeap open and then closed (Windows starts it)
+          $many = "$env:TEMP\many"; New-Item -ItemType Directory -Force "$many\a folder" | Out-Null
+          1..5 | ForEach-Object { Set-Content "$many\file $_.txt" "x" }
+          function RightClick {
+            $items = (New-Object -ComObject Shell.Application).Namespace($many).Items()
+            $names = @($items.Item(0).Verbs() | ForEach-Object { $_.Name })
+            if (-not ($names -like "*with FileLeap*")) { throw "Not in the menu: $($names -join ', ')" }
+            $items.InvokeVerbEx("FileLeap"); Start-Sleep 8
+            $got = @(Select-String -Path "$env:APPDATA\FileLeap\log.txt" -Pattern "right-click menu: (\d+)" | ForEach-Object { $_.Matches[0].Groups[1].Value })
+            Write-Host "Right-click gave: $($got -join ' + ')"; $got
+          }
+          $open = RightClick
+          Stop-Process $p -Force; Start-Sleep 2
+          $closed = RightClick
+          Get-Content "$env:APPDATA\FileLeap\log.txt"
+          Get-Process FileLeap -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (($open | Measure-Object -Sum).Sum -ne 6) { throw "Right-click with FileLeap open: $open" }
+          if (($closed | Measure-Object -Sum).Sum -ne 12) { throw "Right-click with FileLeap closed: $closed" }
           Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run FileLeap "x"
           Start-Process "$env:LOCALAPPDATA\Programs\FileLeap\unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES" -Wait
           Start-Sleep 5
           if (Test-Path $exe) { throw "Still installed" }
           if (Test-Path "$env:APPDATA\Microsoft\Windows\SendTo\FileLeap.lnk") { throw "Send to stayed" }
+          if ([Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("Software\Classes\*\shell\FileLeap")) { throw "The right-click command stayed" }
           if ((Get-Item HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).GetValue("FileLeap")) { throw "Start with Windows stayed" }
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

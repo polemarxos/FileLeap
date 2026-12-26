@@ -126,6 +126,9 @@ class App : Application() {
     }
 }
 
+/** How many files: names of files are not shown in the list or in notifications. */
+fun count(files: Int) = when (files) { 0 -> L("Files", "Αρχεία"); 1 -> L("1 file", "1 αρχείο"); else -> L("$files files", "$files αρχεία") }
+
 fun status(r: Row): String = when (r.state) {
     State.Connecting -> L("Looking for ", "Αναζήτηση: ") + r.device + "..."
     State.Asking -> L("Waiting for ", "Αναμονή απάντησης: ") + r.device + "..."
@@ -156,7 +159,7 @@ object Notes {
         if (now.isEmpty()) return base(c, "ready").setContentTitle(L("Ready to receive files", "Έτοιμο να λάβει αρχεία")).setOngoing(true).setShowWhen(false).build()
         val r = now.first()
         val total = now.sumOf { it.total }
-        return base(c, "running").setContentTitle(if (now.size == 1) r.title else L("${now.size} transfers", "${now.size} μεταφορές")).setContentText(status(r)).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
+        return base(c, "running").setContentTitle(if (now.size == 1) count(r.files) else L("${now.size} transfers", "${now.size} μεταφορές")).setContentText(status(r)).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
             .setProgress(1000, if (total > 0) (now.sumOf { it.done } * 1000 / total).toInt() else 0, r.state != State.Running)
             .addAction(Notification.Action.Builder(null, L("Cancel", "Ακύρωση"), action(c, "cancel", 1)).build()).build()
     }
@@ -164,7 +167,7 @@ object Notes {
     fun over(c: Context, t: Transfer) {
         val r = Hub.rows.value.find { it.id == t.id } ?: return
         if (App.visible || r.state == State.Cancelled) return
-        nm(c).notify(r.id, 3, base(c, "done").setContentTitle(r.title + if (r.files > 1) L(" and more", " και άλλα") else "").setContentText(status(r)).setStyle(Notification.BigTextStyle().bigText(status(r))).setAutoCancel(true).build())
+        nm(c).notify(r.id, 3, base(c, "done").setContentTitle(count(r.files)).setContentText(status(r)).setStyle(Notification.BigTextStyle().bigText(status(r))).setAutoCancel(true).build())
     }
 
     fun ask(c: Context, q: Question) = nm(c).notify(ASK, base(c, "ask").setContentTitle(q.name + L(" wants to send files", " θέλει να στείλει αρχεία"))

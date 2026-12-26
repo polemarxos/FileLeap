@@ -15,7 +15,7 @@
 1. Ανοίγεις το FileLeap στον υπολογιστή και στο κινητό, στο ίδιο Wi-Fi (ή με τον υπολογιστή στο hotspot του κινητού).
 2. Στον υπολογιστή πατάς **Προσθήκη συσκευής** και σκανάρεις το QR με το FileLeap του κινητού. Γίνεται μία φορά.
 3. Μετά στέλνεις:
-   - **Από Windows:** σέρνεις αρχεία στο παράθυρο, ή δεξί κλικ > Αποστολή προς > FileLeap.
+   - **Από Windows:** σέρνεις αρχεία στο παράθυρο, ή δεξί κλικ > **Αποστολή με FileLeap** (στα Windows 11 μέσα στο «Εμφάνιση περισσότερων επιλογών»).
    - **Από Android:** Κοινοποίηση > FileLeap από όποια εφαρμογή θέλεις, ή μέσα από το FileLeap.
 
 ## Τι κάνει
@@ -41,6 +41,7 @@
 ## Αν οι συσκευές δεν βρίσκονται
 
 - Να είναι στο ίδιο Wi-Fi, όχι σε «δίκτυο επισκεπτών».
+- Σε κινητό Xiaomi, Redmi ή POCO, άνοιξε την **Αυτόματη εκκίνηση** για το FileLeap (υπάρχει κουμπί στις Ρυθμίσεις).
 - Με VPN στο κινητό, βάλε το FileLeap στις εξαιρέσεις του.
 - Στις Ρυθμίσεις στα Windows, στο Τείχος προστασίας, πάτα **Να επιτρέπεται**.
 
@@ -58,7 +59,7 @@ Sends files and folders between **Windows** and **Android** over Wi-Fi, both way
 
 1. Open FileLeap on the PC and the phone, on the same Wi-Fi (or with the PC on the phone's hotspot).
 2. On the PC choose **Add device** and scan the QR code with FileLeap on the phone. This is done once.
-3. Then send. From Windows: drop files on the window, or right-click > Send to > FileLeap. From Android: Share > FileLeap in any app, or from inside FileLeap.
+3. Then send. From Windows: drop files on the window, or right-click > **Send with FileLeap** (on Windows 11 under "Show more options"). From Android: Share > FileLeap in any app, or from inside FileLeap.
 
 If the Wi-Fi drops, a transfer continues from where it stopped. You choose the folder for received files on both. FileLeap can start with Windows and wait next to the clock. Existing files are never replaced.
 

@@ -172,7 +172,7 @@ Namespace FileLeap
             Dim start = Check(L("Start with Windows", "Εκκίνηση με τα Windows"), Shell.StartWithWindows, y)
             Dim keep = Check(L("Closing the window keeps FileLeap next to the clock", "Το κλείσιμο του παραθύρου αφήνει το FileLeap δίπλα στο ρολόι"), s.KeepNextToClock, y)
             Dim ask = Check(L("Ask me before receiving files", "Να ρωτά πριν λάβει αρχεία"), s.AskBefore, y)
-            Dim sendTo = Check(L("Show FileLeap in right-click > Send to", "Το FileLeap στο δεξί κλικ > Αποστολή προς"), s.SendToMenu, y)
+            Dim sendTo = Check(L("Send with FileLeap in the right-click menu", "Αποστολή με FileLeap στο δεξί κλικ"), s.SendToMenu, y)
             Dim upd = Check(L("Look for new versions", "Έλεγχος για νέες εκδόσεις"), s.CheckUpdates, y)
             AddHandler start.CheckedChanged, Sub() If start.Checked Then keep.Checked = True
             y += 8
@@ -218,7 +218,7 @@ Namespace FileLeap
                                      s.Save()
                                      Try
                                          If start.Checked <> Shell.StartWithWindows Then Shell.StartWithWindows = start.Checked
-                                         Shell.SetSendTo(sendTo.Checked)
+                                         Shell.SetMenus(sendTo.Checked)
                                      Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException OrElse TypeOf ex Is Runtime.InteropServices.COMException OrElse TypeOf ex Is Security.SecurityException
                                          Log.Write("Windows didn't accept a setting", ex)
                                          MessageBox.Show(Me, L("Windows didn't accept a setting: ", "Τα Windows δεν δέχτηκαν μια ρύθμιση: ") & ex.Message, "FileLeap")

@@ -34,6 +34,7 @@ Namespace FileLeap
             Dim isFirst As Boolean
             Using one As New Mutex(True, "Local\FileLeap", isFirst)
                 If Not isFirst Then
+                    If first = "--from-explorer" Then Return 0        ' the open copy answers Explorer itself
                     PassOn(files)
                     Return 0
                 End If
@@ -50,9 +51,10 @@ Namespace FileLeap
                 Dim h As IntPtr = anchor.Handle
                 Dim c As New Center(anchor, AppSettings.Current, Center.DeviceKey())
                 c.Node.Start()
-                Dim f As New MainForm(c) With {.StartHidden = first = "--tray"}
+                Dim f As New MainForm(c) With {.StartHidden = first = "--tray" OrElse first = "--from-explorer"}
                 Dim t As New Thread(Sub() ListenForOthers(anchor, f)) With {.IsBackground = True}
                 t.Start()
+                RightClick.Listen(Sub(p) SafeBeginInvoke(anchor, Sub() f.SendFromMenu(p)))
                 If files.Length > 0 Then anchor.BeginInvoke(Sub() f.SendFromMenu(files))
                 Application.Run(f)
                 Thread.Sleep(If(c.Transfers.Any(Function(x) x.State = TransferState.Cancelled), 600, 0))        ' "cancel" goes out

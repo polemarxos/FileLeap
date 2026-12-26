@@ -192,6 +192,7 @@ Namespace FileLeap
         ''' <summary>Files from the right-click menu.</summary>
         Public Sub SendFromMenu(paths As String())
             Dim peers As List(Of Peer) = _center.Settings.PeerList()
+            Log.Write("From the right-click menu: " & paths.Length)
             ShowUp()
             If peers.Count = 0 Then
                 AddDevice()
@@ -236,7 +237,10 @@ Namespace FileLeap
         Private Sub OpenSettings()
             Using f As New SettingsForm(_center)
                 If f.ShowDialog(Me) <> DialogResult.OK Then Return
-                If f.LanguageChanged Then Lang.Use(_center.Settings.Language)
+                If f.LanguageChanged Then
+                    Lang.Use(_center.Settings.Language)
+                    Shell.Refresh(_center.Settings.SendToMenu)        ' the menu speaks the new language too
+                End If
             End Using
             Texts()
         End Sub
@@ -246,7 +250,7 @@ Namespace FileLeap
         Private Sub OnEnded(t As Transfer)
             If t.State = TransferState.Cancelled OrElse (Visible AndAlso ContainsFocus) Then Return
             _lastReveal = If(t.Outgoing, "", t.ResultPath)
-            _tray.ShowBalloonTip(5000, t.Title & If(t.Files > 1, L(" and more", " και άλλα"), ""), TransferList.Status(t), If(t.State = TransferState.Done AndAlso t.FilesFailed = 0, ToolTipIcon.None, ToolTipIcon.Warning))
+            _tray.ShowBalloonTip(5000, TransferList.Count(t.Files), TransferList.Status(t), If(t.State = TransferState.Done AndAlso t.FilesFailed = 0, ToolTipIcon.None, ToolTipIcon.Warning))
         End Sub
 
         Protected Overrides Sub SetVisibleCore(value As Boolean)

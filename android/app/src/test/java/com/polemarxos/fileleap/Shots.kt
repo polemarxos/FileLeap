@@ -40,9 +40,10 @@ class Shots {
     private val screens: List<Pair<String, @Composable () -> Unit>> = listOf(
         "home" to { HomeScreen(HomeState(devices, "a", rows, folder), object : HomeActions {}) },
         "home-empty" to { HomeScreen(HomeState(emptyList(), "", emptyList(), folder, update = L("Update to 1.1.0", "Ενημέρωση σε 1.1.0"), note = L("This phone is not on a Wi-Fi network.", "Το κινητό δεν είναι σε δίκτυο Wi-Fi.")), object : HomeActions {}) },
+        "home-xiaomi" to { HomeScreen(HomeState(devices, "a", rows, folder, autostart = true), object : HomeActions {}) },
         "welcome" to { WelcomeScreen(folder, true, {}, {}, {}) },
         "add" to { AddScreen(listOf(Nearby("x", "Laptop", "windows", "", 0, 0)), "", false, false, {}, {}, {}, {}) },
-        "settings" to { SettingsScreen(SettingsState(L("My phone", "Το κινητό μου"), folder, true, true, false, true, "", "1.0.0"), object : SettingsActions {}) },
+        "settings" to { SettingsScreen(SettingsState(L("My phone", "Το κινητό μου"), folder, true, true, false, true, "", "1.0.0", true), object : SettingsActions {}) },
         "code" to { QuestionDialog(Question(pc, "482 913")) },
         "share" to { PickScreen(devices, L("3 files", "3 αρχεία"), {}, {}, {}) },
     )
