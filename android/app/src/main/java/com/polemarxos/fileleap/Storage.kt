@@ -144,7 +144,7 @@ class TreeIncoming(c: Context, private val tree: Uri, private val prefs: Prefs) 
 
     override fun freeSpace(): Long {
         val volume = DocumentsContract.getTreeDocumentId(tree).substringBefore(':')
-        if (volume == "primary") return space(Environment.getDataDirectory())
+        if (volume == "primary" || volume == "home") return space(Environment.getDataDirectory())
         val v = c.getSystemService(StorageManager::class.java).storageVolumes.find { it.uuid.equals(volume, true) }
         val dir = if (android.os.Build.VERSION.SDK_INT >= 30) v?.directory else File("/storage/$volume")
         return if (dir != null && dir.exists()) space(dir) else Long.MAX_VALUE
@@ -182,7 +182,12 @@ object Storage {
         if (p.folder == "") return L("Downloads", "Λήψεις") + " / FileLeap"
         val id = try { DocumentsContract.getTreeDocumentId(Uri.parse(p.folder)) } catch (_: IllegalArgumentException) { return p.folder }
         val path = id.substringAfter(':').split('/').filter { it != "" }
-        return (listOf(if (id.startsWith("primary:")) L("Phone", "Κινητό") else L("SD card", "Κάρτα SD")) + path).joinToString(" / ")
+        val start = when (id.substringBefore(':')) {
+            "primary" -> listOf(L("Phone", "Κινητό"))
+            "home" -> listOf(L("Phone", "Κινητό"), "Documents")          // Android 10's shortcut to that folder
+            else -> listOf(L("SD card", "Κάρτα SD"))
+        }
+        return (start + path).joinToString(" / ")
     }
 
     private fun size(c: Context, u: Uri, told: Long): Long {
