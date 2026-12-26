@@ -15,8 +15,9 @@
 ## Πώς δουλεύει
 
 1. Ανοίγεις το FileLeap στον υπολογιστή και στο κινητό, στο ίδιο Wi-Fi (ή με τον υπολογιστή στο hotspot του κινητού).
-2. Στον υπολογιστή πατάς **Προσθήκη συσκευής** και σκανάρεις το QR με το FileLeap του κινητού. Γίνεται μία φορά.
-3. Μετά στέλνεις:
+2. Αν το κινητό δεν έχει το FileLeap, πάτα στον υπολογιστή **Εγκατάσταση σε Android** και σκάναρε το QR με την κάμερα.
+3. Στον υπολογιστή πατάς **Προσθήκη συσκευής** και σκανάρεις το QR με το FileLeap του κινητού. Γίνεται μία φορά.
+4. Μετά στέλνεις:
    - **Από Windows:** σέρνεις αρχεία στο παράθυρο, ή δεξί κλικ > **Αποστολή με FileLeap** (στα Windows 11 μέσα στο «Εμφάνιση περισσότερων επιλογών»).
    - **Από Android:** Κοινοποίηση > FileLeap από όποια εφαρμογή θέλεις, ή μέσα από το FileLeap.
 
@@ -25,7 +26,7 @@
 - Αρχεία κάθε είδους και μεγέθους, και ολόκληροι φάκελοι
 - Αν χαθεί το Wi-Fi στη μέση, συνεχίζει από εκεί που έμεινε
 - Διαλέγεις εσύ σε ποιον φάκελο μπαίνουν όσα λαμβάνεις, και στα δύο
-- Ξεκινά με τα Windows, αν το θέλεις, και περιμένει δίπλα στο ρολόι
+- Ξεκινά με τα Windows, αν το θέλεις, κρυμμένο δίπλα στο ρολόι
 - Λαμβάνει και με κλειστή την εφαρμογή στο κινητό (μπορείς να το σβήσεις)
 - Δεν αντικαθιστά ποτέ αρχείο που υπάρχει: το νέο παίρνει άλλο όνομα
 - Και ανάμεσα σε δύο κινητά ή δύο υπολογιστές
@@ -65,7 +66,7 @@ Sends files and folders between **Windows** and **Android** over Wi-Fi, both way
 2. On the PC choose **Add device** and scan the QR code with FileLeap on the phone. This is done once.
 3. Then send. From Windows: drop files on the window, or right-click > **Send with FileLeap** (on Windows 11 under "Show more options"). From Android: Share > FileLeap in any app, or from inside FileLeap.
 
-If the Wi-Fi drops, a transfer continues from where it stopped. You choose the folder for received files on both. FileLeap can start with Windows and wait next to the clock. Existing files are never replaced.
+If the Wi-Fi drops, a transfer continues from where it stopped. You choose the folder for received files on both. FileLeap can start with Windows, hidden next to the clock. No FileLeap on the phone yet? **Install on Android** on the PC shows a QR code that downloads it. Existing files are never replaced.
 
 **Security:** everything is encrypted (ECDH P-256, AES-256-GCM) and goes straight from one device to the other. Only devices you have connected can send. A QR code works once; without a camera, both screens show the same six digits and you confirm on both. Only the local network is accepted, file names are checked so that nothing is written outside your folder, and updates need a valid signature.
 

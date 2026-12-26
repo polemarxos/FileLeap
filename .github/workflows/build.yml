@@ -113,6 +113,7 @@ jobs:
           Start-Sleep 10
           Get-Content "$env:APPDATA\FileLeap\log.txt"
           if ($p.HasExited) { throw "It closed by itself" }
+          $p.Refresh(); if ($p.MainWindowHandle -ne 0) { throw "Started with Windows, it must stay next to the clock" }
           if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\SendTo\FileLeap.lnk")) { throw "Send to is missing" }
           $second = Start-Process $exe -PassThru
           if (-not $second.WaitForExit(15000)) { throw "A second copy stays open" }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3
+- Windows: "Install on Android" on the first screen and in Add device shows a QR code that downloads the Android app.
+
 ## 1.0.2
 - Android: finds new versions also when the network was not ready at the start, and while the app stays open.
 

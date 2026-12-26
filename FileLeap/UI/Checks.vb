@@ -83,6 +83,7 @@ Namespace FileLeap
                     ("welcome", Function() New WelcomeForm(empty.Settings)),
                     ("settings", Function() New SettingsForm(full)),
                     ("add", Function() New AddDeviceForm(full)),
+                    ("add-install", Function() New AddDeviceForm(full, True)),
                     ("code", Function() QuestionForm.Code(full.Settings.Peers(0).Name, "482 913")),
                     ("receive", Function() QuestionForm.Receive(full.Settings.Peers(0).Name, L("Holiday photos", "Φωτογραφίες διακοπών"), 36, 180000000)),
                     ("pick", Function() New PickDeviceForm(full, 1))}

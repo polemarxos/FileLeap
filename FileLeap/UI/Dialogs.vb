@@ -259,21 +259,24 @@ Namespace FileLeap
         Public Property Added As Peer
         Public Const ApkUrl As String = "https://github.com/" & Updater.Repo & "/releases/latest/download/FileLeap.apk"
 
-        Public Sub New(c As Center)
+        ' <param name="install">Starts with the QR code that downloads the Android app.</param>
+        Public Sub New(c As Center, Optional install As Boolean = False)
             MyBase.New(L("Add device", "Προσθήκη συσκευής"), 640, 500)
             _center = c
+            _download = install
             Place(Theme.MakeLabel(L("Android phone or tablet", "Κινητό ή tablet Android"), font:=Theme.UiBold), 0, 2)
             Place(_qr, 0, 30)
             Place(_hint, 0, 274, 250)
-            Dim get_ As New LinkLabel With {.AutoSize = True, .LinkColor = Theme.AccentHover, .ActiveLinkColor = Theme.Text}
-            Place(get_, 0, 338)
+            Dim get_ As New FlatButton With {.Height = 36}
+            Place(get_, 0, 342, 236)
             Dim texts = Sub()
-                            _hint.Text = If(_download, L("Scan with the phone's camera to download FileLeap for Android.", "Σκάναρε με την κάμερα του κινητού για να κατεβάσεις το FileLeap για Android."),
+                            _hint.Text = If(_download, L("Scan with the phone's camera, open the file it downloads and allow the installation. Then come back here to connect.", "Σκάναρε με την κάμερα του κινητού, άνοιξε το αρχείο που κατεβαίνει και επίτρεψε την εγκατάσταση. Μετά γύρνα εδώ για τη σύνδεση."),
                                                        L("Open FileLeap on the phone, tap Add device and scan this code.", "Άνοιξε το FileLeap στο κινητό, πάτα Προσθήκη συσκευής και σκάναρε τον κωδικό."))
-                            get_.Text = If(_download, L("Back to the connection code", "Πίσω στον κωδικό σύνδεσης"), L("The phone doesn't have FileLeap yet?", "Δεν έχει ακόμα FileLeap το κινητό;"))
+                            get_.Text = If(_download, L("Installed, connect it", "Εγκαταστάθηκε, σύνδεση"), L("Install on Android", "Εγκατάσταση σε Android"))
+                            get_.Glyph = If(_download, Theme.IcoCheck, Theme.IcoPhone)
                             ShowQr()
                         End Sub
-            AddHandler get_.LinkClicked, Sub()
+            AddHandler get_.Click, Sub()
                                              _download = Not _download
                                              texts()
                                          End Sub

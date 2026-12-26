@@ -48,7 +48,7 @@ Namespace FileLeap
             AddHandler _add.Click, Sub() AddDevice()
             AddHandler _set.Click, Sub() OpenSettings()
             AddHandler _files.Click, Sub() ChooseFiles()
-            AddHandler _folder.Click, Sub() ChooseFolder()
+            AddHandler _folder.Click, Sub() If _devices.Current Is Nothing Then AddDevice(True) Else ChooseFolder()
             AddHandler _open.Click, Sub()
                                         If FolderPick.CanWrite(SaveFolder) Then Shell.Reveal(SaveFolder) Else ChangeFolder()
                                     End Sub
@@ -78,8 +78,8 @@ Namespace FileLeap
             _add.Text = L("Add device", "Προσθήκη συσκευής")
             _files.Text = If(p Is Nothing, L("Add device", "Προσθήκη συσκευής"), L("Choose files", "Επιλογή αρχείων"))
             _files.Glyph = If(p Is Nothing, Theme.IcoAdd, Theme.IcoSend)
-            _folder.Text = L("Choose folder", "Επιλογή φακέλου")
-            _folder.Visible = p IsNot Nothing
+            _folder.Text = If(p Is Nothing, L("Install on Android", "Εγκατάσταση σε Android"), L("Choose folder", "Επιλογή φακέλου"))
+            _folder.Glyph = If(p Is Nothing, Theme.IcoPhone, Theme.IcoFolder)
             _drop.Line1 = If(p Is Nothing, L("Connect your phone first", "Σύνδεσε πρώτα το κινητό σου"), L("Drop files or folders here", "Άφησε εδώ αρχεία ή φακέλους"))
             _drop.Line2 = If(p Is Nothing, L("It's done once. After that the two find each other by themselves.", "Γίνεται μία φορά. Μετά βρίσκονται μόνα τους."), L("They will go to ", "Θα σταλούν στη συσκευή: ") & p.Name)
             _change.Text = L("Change", "Αλλαγή")
@@ -125,13 +125,9 @@ Namespace FileLeap
             End If
             Dim bottom As Integer = ClientSize.Height - Px(58)
             _drop.Bounds = New Rectangle(m, y, w, Math.Max(Px(200), (bottom - y) * 48 \ 100))
-            Dim by As Integer = _drop.Top + _drop.ButtonsTop(), bw As Integer = Px(180)
-            If any Then
-                _files.Bounds = New Rectangle(m + w \ 2 - bw - Px(5), by, bw, Px(40))
-                _folder.Bounds = New Rectangle(m + w \ 2 + Px(5), by, bw, Px(40))
-            Else
-                _files.Bounds = New Rectangle(m + (w - bw) \ 2, by, bw, Px(40))
-            End If
+            Dim by As Integer = _drop.Top + _drop.ButtonsTop(), bw As Integer = Px(If(any, 180, 215))
+            _files.Bounds = New Rectangle(m + w \ 2 - bw - Px(5), by, bw, Px(40))
+            _folder.Bounds = New Rectangle(m + w \ 2 + Px(5), by, bw, Px(40))
             For Each b In {_files, _folder}
                 b.BackColor = Theme.Surface
                 b.BringToFront()
@@ -209,8 +205,8 @@ Namespace FileLeap
 
         ' ---- devices and settings ----
 
-        Private Sub AddDevice()
-            Using f As New AddDeviceForm(_center)
+        Private Sub AddDevice(Optional install As Boolean = False)
+            Using f As New AddDeviceForm(_center, install)
                 f.ShowDialog(Me)
                 If f.Added IsNot Nothing Then _devices.Selected = f.Added.Id
             End Using
