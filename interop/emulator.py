@@ -23,6 +23,8 @@ q = wait("QR ")[3 + len("FILELEAP1:"):]
 o = json.loads(base64.urlsafe_b64decode(q + "=" * (-len(q) % 4)))
 o["a"] = ["10.0.2.2"]          # this computer, as the emulator sees it
 qr = "FILELEAP1:" + base64.urlsafe_b64encode(json.dumps(o, separators=(",", ":")).encode()).decode().rstrip("=")
+# the slow emulator's own launcher must not cover the screen with "isn't responding"
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1"); adb("shell", "am", "force-stop", "com.google.android.apps.nexuslauncher")
 adb("install", "-r", "-g", debug); adb("install", "-r", tests)
 r = adb("shell", "am", "instrument", "-w", "-e", "qr", "'" + qr + "'", "com.polemarxos.fileleap.test/androidx.test.runner.AndroidJUnitRunner")
 print(r)
