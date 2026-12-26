@@ -38,7 +38,7 @@ Namespace FileLeap
             AutoScaleMode = AutoScaleMode.None          ' everything is placed in Arrange, for the screen's scale
             StartPosition = FormStartPosition.CenterScreen
             ClientSize = New Size(Theme.Px(Me, 780), Theme.Px(Me, 660))
-            MinimumSize = New Size(Theme.Px(Me, 600), Theme.Px(Me, 560))
+            MinimumSize = New Size(Theme.Px(Me, 600), Theme.Px(Me, 630))
             AllowDrop = True
             Controls.AddRange({_logo, _name, _add, _set, _update, _devices, _files, _folder, _drop, _list, _where, _change, _open})
             Texts()

@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -80,6 +81,10 @@ class MainActivity : Base() {
         tick++
     }
 
+    /** The picker opens in the current folder, or in Documents: Android doesn't allow choosing Downloads itself. */
+    private fun startAt(): Uri = if (prefs.folder != "") Uri.parse(prefs.folder).let { DocumentsContract.buildDocumentUriUsingTree(it, DocumentsContract.getTreeDocumentId(it)) }
+        else DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")
+
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
     override fun onCreate(b: Bundle?) {
@@ -148,12 +153,12 @@ class MainActivity : Base() {
         BackHandler(screen != "home" && screen != "welcome") { goto("home") }
         key(tick, changed) {
             when (screen) {
-                "welcome" -> WelcomeScreen(Storage.label(prefs), prefs.background, { pickSave.launch(null) }, { prefs.background = it; tick++ }) { prefs.welcomed = true; goto("home") }
+                "welcome" -> WelcomeScreen(Storage.label(prefs), prefs.background, { pickSave.launch(startAt()) }, { prefs.background = it; tick++ }) { prefs.welcomed = true; goto("home") }
                 "add" -> AddScreen(nearby, addStatus, addFailed, addBusy, { scan.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt(L("The QR code on the computer's screen", "Το QR στην οθόνη του υπολογιστή")).setBeepEnabled(false).setOrientationLocked(false).setCaptureActivity(ScanActivity::class.java)) },
                     { n -> pair { Hub.node.pairWith(n) } }, { web("https://github.com/polemarxos/FileLeap/releases/latest") }) { goto("home") }
                 "settings" -> SettingsScreen(SettingsState(prefs.name, Storage.label(prefs), prefs.folder != "", prefs.background, prefs.askBefore, prefs.checkUpdates, prefs.language, BuildConfig.VERSION_NAME), object : SettingsActions {
                     override fun name(v: String) { if (v.isNotBlank()) prefs.name = v }
-                    override fun folder() = pickSave.launch(if (prefs.folder != "") Uri.parse(prefs.folder) else null)
+                    override fun folder() = pickSave.launch(startAt())
                     override fun downloads() { prefs.folder = ""; tick++ }
                     override fun background(v: Boolean) { prefs.background = v; if (v) askNotifications(); TransferService.update(this@MainActivity); tick++ }
                     override fun ask(v: Boolean) { prefs.askBefore = v; if (v) askNotifications(); tick++ }

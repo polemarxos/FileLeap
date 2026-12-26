@@ -26,6 +26,7 @@ qr = "FILELEAP1:" + base64.urlsafe_b64encode(json.dumps(o, separators=(",", ":")
 adb("install", "-r", "-g", debug); adb("install", "-r", tests)
 r = adb("shell", "am", "instrument", "-w", "-e", "qr", "'" + qr + "'", "com.polemarxos.fileleap.test/androidx.test.runner.AndroidJUnitRunner")
 print(r)
+adb("pull", "/sdcard/Android/data/com.polemarxos.fileleap/files/missing.png", out + "/missing.png")
 open(out + "/logcat.txt", "w").write(adb("logcat", "-d", "-v", "time"))
 ok = "OK (" in r and "FAILURES" not in r
 print("PC OUT:", [l for l in lines if l.startswith("OUT")])

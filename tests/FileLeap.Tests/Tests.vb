@@ -490,4 +490,44 @@ Public Class Tests
         Assert.Null(Updater.VersionFrom("https://github.com/polemarxos/FileLeap/releases"))
         Assert.True(Updater.VersionFrom("https://github.com/polemarxos/FileLeap/releases/tag/1.10.0") > New Version(1, 9, 9))
     End Sub
+
+    ''' <summary>A connected device that sends nonsense again and again: nothing may land outside the folder, and FileLeap must go on working.</summary>
+    <Fact>
+    Public Sub Random_messages_from_a_connected_device()
+        Dim b = Make("B"), a = Make("A")
+        Dim me_ = Identity.Create(), r As New Random(5)
+        b.Settings.Peers.Add(New Peer With {.Id = me_.Id, .Name = "bad"})
+        Know(a, b)
+        Dim paths = {"x.txt", "../x.txt", "a/b.txt", "a/../../x.txt", "C:/x.txt", "CON", "a/", "", New String("y"c, 1100), "f/g/h.txt", "x:y.txt", "\\\\srv\\s.txt"}
+        Dim numbers = {"0", "1", "5", "-1", "9223372036854775807", "1e9", "null", """5""", "[]", "2147483648"}
+        Dim before = Directory.GetFiles(_dir, "*", SearchOption.TopDirectoryOnly).Length
+        For round As Integer = 1 To 250
+            Dim n = Function() numbers(r.Next(numbers.Length)), p = Function() paths(r.Next(paths.Length))
+            Try
+                Using ch = SecureChannel.Open(New TcpClient("127.0.0.1", b.Port), True, me_, b.Me_.Id)
+                    Dim say = Sub(s As String) ch.Send(JsonNode.Parse(s.Replace("'"c, """"c)).AsObject())
+                    say("{'t':'hello','w':'send','n':'bad','p':1}")
+                    say("{'t':'offer','id':'" & r.Next().ToString("x8") & New String("b"c, 24) & "','count':" & If(r.Next(3) = 0, n(), "2") & ",'total':" & If(r.Next(3) = 0, n(), "5") & "}")
+                    say("{'t':'items','a':[{'p':'" & p() & "','s':" & If(r.Next(3) = 0, n(), "5") & ",'m':" & n() & "},{'p':'" & p() & "','d':true}]}")
+                    For k As Integer = 1 To 6
+                        Select Case r.Next(6)
+                            Case 0 : say("{'t':'file','i':" & If(r.Next(2) = 0, n(), "0") & ",'off':" & If(r.Next(2) = 0, n(), "0") & "}")
+                            Case 1 : ch.WriteFrame(2, New Byte(99) {}, 0, r.Next(8))
+                            Case 2 : say("{'t':'end','i':" & n() & ",'sha':'zz'}")
+                            Case 3 : say("{'t':'skip','i':" & n() & "}")
+                            Case 4 : say("{'t':'done'}")
+                            Case 5 : ch.WriteFrame(CByte(r.Next(4)), RandomNumberGenerator.GetBytes(20), 0, 20)
+                        End Select
+                    Next
+                    Thread.Sleep(4)
+                End Using
+            Catch ex As IOException
+            End Try
+        Next
+        Assert.Empty(Directory.GetFiles(_dir, "x*", SearchOption.TopDirectoryOnly))
+        Dim t = a.Send(a.Settings.Peers(0), {Sample("still.bin", 1000)})
+        Wait("still works", Function() t.IsOver)
+        Assert.Equal(TransferState.Done, t.State)
+        Assert.False(File.ReadAllText(Path.Combine(_dir, "log.txt")).Contains("incoming ended"), "every wrong message is handled")
+    End Sub
 End Class

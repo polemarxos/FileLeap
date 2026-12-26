@@ -20,7 +20,7 @@ Namespace FileLeap
         Private _file As String
 
         Public Function FilePath() As String
-            If _file Is Nothing Then
+            If _file Is Nothing OrElse Path.GetDirectoryName(_file) <> DataFolder() Then
                 _file = Path.Combine(DataFolder(), "log.txt")
                 Dim fi As New FileInfo(_file)
                 If fi.Exists AndAlso fi.Length > 512 * 1024 Then

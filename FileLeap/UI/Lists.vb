@@ -145,11 +145,16 @@ Namespace FileLeap
     Public Class TransferList
         Inherits DrawnControl
 
+        <System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet:=System.Runtime.InteropServices.CharSet.Unicode)>
+        Private Shared Function SetWindowTheme(h As IntPtr, name As String, ids As String) As Integer
+        End Function
+
         Public Property Items As New List(Of Transfer)
         Private ReadOnly _bar As New VScrollBar() With {.Dock = DockStyle.Right, .Visible = False}
 
         Public Sub New()
             Controls.Add(_bar)
+            AddHandler _bar.HandleCreated, Sub() SetWindowTheme(_bar.Handle, "DarkMode_Explorer", Nothing)
             AddHandler _bar.ValueChanged, Sub() Invalidate()
         End Sub
 

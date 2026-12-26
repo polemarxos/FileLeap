@@ -4,7 +4,9 @@ import android.net.Uri
 import android.provider.MediaStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import com.polemarxos.fileleap.core.*
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
@@ -76,5 +78,44 @@ class DeviceTests {
         UiDevice.getInstance(ins).pressHome()
         wait("closed") { !App.visible }
         assertTrue("the service stays", UiDevice.getInstance(ins).executeShellCommand("dumpsys activity services ${c.packageName}").contains("isForeground=true"))
+    }
+
+    /** The user taps through Android's own picker; then files are saved in that folder. */
+    @Test fun chosenFolder() {
+        val d = UiDevice.getInstance(ins)
+        Lang.greek = false
+        Hub.prefs.language = "en"
+        Hub.prefs.folder = ""
+        Hub.prefs.welcomed = false
+        File("/sdcard/Documents").mkdirs()
+        c.startActivity(c.packageManager.getLaunchIntentForPackage(c.packageName)!!.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        fun tap(p: String, seconds: Long = 15) { val o = d.wait(Until.findObject(By.text(java.util.regex.Pattern.compile(p, java.util.regex.Pattern.CASE_INSENSITIVE))), seconds * 1000); if (o == null) { d.takeScreenshot(File(c.getExternalFilesDir(null), "missing.png")); fail("Not on the screen: $p") }; o.click() }
+        tap("Choose another folder")
+        tap("(use this folder|allow access to .*)")
+        tap("allow")
+        wait("the folder is saved") { Hub.prefs.folder != "" }
+        d.wait(Until.findObject(By.text("Continue")), 10_000)
+        tap("Continue")
+        assertEquals("Phone / Documents", Storage.label(Hub.prefs))
+
+        val data = randomBytes(200_000)
+        val name = "tree-${randomBytes(3).hex()}"
+        fun put(s: Incoming, path: String, sha: String = sha256(data).hex()): Boolean { s.begin(Item(path, data.size.toLong(), 0)); s.write(data, 0, data.size); return s.commit(Item(path, data.size.toLong(), 0), sha) }
+        for (round in 1..2) {
+            val s = Storage.incoming(c, Hub.prefs)
+            assertTrue(s is TreeIncoming)
+            assertTrue(s.freeSpace() in 1 until Long.MAX_VALUE)
+            assertTrue(put(s, "$name.jpg"))
+            assertArrayEquals(data, read(s.result))
+            assertTrue(put(s, "$name/sub/α β.unknownkind"))
+            assertFalse(put(s, "$name-bad.txt", "0".repeat(64)))
+            s.makeFolder(Item("$name/empty", 0, 0, true))
+            s.close()
+        }
+        val ls = d.executeShellCommand("find /sdcard/Documents")
+        for (p in listOf("$name.jpg", "$name (2).jpg", "$name/sub/α β.unknownkind", "$name (2)/sub/α β.unknownkind", "$name/empty")) assertTrue("$p in $ls", ls.lines().contains("/sdcard/Documents/$p"))
+        assertFalse(ls, ls.contains(".part") || ls.contains("$name-bad"))
+        assertEquals("", Hub.prefs.leftover)
+        Hub.prefs.folder = ""
     }
 }
