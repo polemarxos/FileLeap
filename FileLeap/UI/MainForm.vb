@@ -117,15 +117,16 @@ Namespace FileLeap
             _add.Bounds = New Rectangle(_set.Left - Px(8) - Px(176), Px(14), Px(176), Px(38))
             _update.Bounds = New Rectangle(_add.Left - Px(8) - Px(170), Px(14), Px(170), Px(38))
             Dim y As Integer = Px(68)
-            _devices.Visible = _devices.Peers.Count > 0
-            If _devices.Visible Then
+            Dim any As Boolean = _devices.Peers.Count > 0          ' not .Visible: that is False until the window is open
+            _devices.Visible = any
+            If any Then
                 _devices.Bounds = New Rectangle(m, y, w, Math.Min(2, _devices.Rows(w)) * Px(66))
                 y = _devices.Bottom + Px(4)
             End If
             Dim bottom As Integer = ClientSize.Height - Px(58)
             _drop.Bounds = New Rectangle(m, y, w, Math.Max(Px(200), (bottom - y) * 48 \ 100))
             Dim by As Integer = _drop.Top + _drop.ButtonsTop(), bw As Integer = Px(180)
-            If _folder.Visible Then
+            If any Then
                 _files.Bounds = New Rectangle(m + w \ 2 - bw - Px(5), by, bw, Px(40))
                 _folder.Bounds = New Rectangle(m + w \ 2 + Px(5), by, bw, Px(40))
             Else
@@ -259,6 +260,12 @@ Namespace FileLeap
             MyBase.OnHandleCreated(e)
             _tray.Visible = True
             BeginInvoke(Async Sub() Await LookForUpdate())
+        End Sub
+        Protected Overrides Sub OnLoad(e As EventArgs)
+            MyBase.OnLoad(e)
+            _list.Items = _center.Transfers
+            _list.Reload()
+            Arrange()
         End Sub
         Protected Overrides Sub OnVisibleChanged(e As EventArgs)
             MyBase.OnVisibleChanged(e)

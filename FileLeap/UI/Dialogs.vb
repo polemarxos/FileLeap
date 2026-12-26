@@ -57,7 +57,7 @@ Namespace FileLeap
     Public Class FolderPick
         Inherits Panel
 
-        Private ReadOnly _box As New TextBox() With {.ReadOnly = True}
+        Private ReadOnly _box As New TextBox() With {.ReadOnly = True, .TabStop = False}
         Private ReadOnly _change As New FlatButton() With {.Glyph = Theme.IcoFolder, .Width = 118, .Height = 32}
 
         Public Sub New(folder As String, width_ As Integer)
@@ -254,7 +254,7 @@ Namespace FileLeap
         Private ReadOnly _list As New FlowLayoutPanel With {.FlowDirection = FlowDirection.TopDown, .WrapContents = False, .AutoScroll = True, .BackColor = Theme.Surface, .Padding = New Padding(8)}
         Private ReadOnly _status As Label = QuestionForm.Text_("", 44)
         Private ReadOnly _tick As New Timer With {.Interval = 1500}
-        Private _shown As String = Nothing
+        Private _shown As String = "?"
         Private _busy As Boolean, _download As Boolean
         Public Property Added As Peer
         Public Const ApkUrl As String = "https://github.com/" & Updater.Repo & "/releases/latest/download/FileLeap.apk"
